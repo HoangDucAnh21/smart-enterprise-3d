@@ -1,0 +1,17 @@
+# Dependencies & build output
+node_modules/
+dist/
+
+# Private secrets & local config (NEVER commit Zalo Bot token!)
+.zalo-bot.json
+.env
+.env.*
+
+# Large generated intro videos (uploaded separately to Google Drive)
+*.mp4
+*.webm
+
+# OS & logs
+.DS_Store
+Thumbs.db
+*.log

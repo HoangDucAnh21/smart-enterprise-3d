@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Enterprise 3D — Hệ thống Quản trị Doanh nghiệp Thông minh tích hợp AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body data-ui-theme="cyber">
+    <div id="app">
+      <canvas id="scene-canvas"></canvas>
+
+      <!-- Top Header HUD -->
+      <header class="hud-header">
+        <div class="brand-badge">
+          <div class="brand-logo-icon">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="4" y="20" width="6" height="12" rx="1.5" fill="#f97316" />
+              <rect x="13" y="14" width="6" height="18" rx="1.5" fill="#fb923c" />
+              <rect x="22" y="8" width="6" height="24" rx="1.5" fill="#38bdf8" />
+              <path d="M4 17L15 8L22 12L31 3M31 3H25M31 3V9" stroke="#f97316" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-kicker">SMART ENTERPRISE 3D</div>
+            <h1 class="brand-title">Hệ thống Quản trị Doanh nghiệp Thông minh tích hợp AI</h1>
+          </div>
+        </div>
+
+        <div class="header-right-group">
+          <!-- Play Together-Style Fast Auto Day/Night & Weather Cycle -->
+          <div class="time-pill" title="Chu kỳ Ngày/Đêm tự động chạy nhanh (Sáng → Trưa → Hoàng hôn → Đêm)">
+            <span class="time-icon" id="time-icon">☀️</span>
+            <input type="range" id="time-slider" min="0" max="23.95" step="0.05" value="15.5" />
+            <span class="time-label" id="time-label">Chiều 15:30</span>
+            <button class="auto-time-btn active" id="btn-auto-time" title="Chuyển tốc độ chu kỳ Ngày/Đêm (1x / 3x / Tạm dừng)">
+              ⏩ Tự động 1x
+            </button>
+          </div>
+
+          <button class="weather-pill" id="btn-weather" title="Thời tiết tự đổi liên tục (Nắng → Mây → Mưa → Giông) — Nhấp để đổi nhanh">
+            <span id="weather-icon">☀️</span>
+            <span id="weather-label">Tự động • Nắng đẹp 28°C</span>
+          </button>
+
+          <!-- 3 UI Theme Switcher -->
+          <div class="theme-switcher" aria-label="Chọn màu giao diện">
+            <button class="theme-dot active" data-theme="cyber" title="Giao diện Cyber Blue"></button>
+            <button class="theme-dot" data-theme="gold" title="Giao diện Executive Gold"></button>
+            <button class="theme-dot" data-theme="light" title="Giao diện Light Glass"></button>
+          </div>
+
+          <div class="leadership-pills">
+            <div class="work-status-pill working" id="work-status-pill" title="Trạng thái làm việc của nhân sự (Nói 'Làm việc' hoặc 'Nghỉ ngơi')">
+              <span class="ws-dot"></span>
+              <span id="work-status-text">Nhân sự: Đang làm việc</span>
+            </div>
+            <button class="leader-pill" data-focus="director">
+              <span class="dot director-dot"></span>
+              <span><strong>GĐ:</strong> Hoàng Đức Anh</span>
+            </button>
+            <button class="leader-pill" data-focus="deputy">
+              <span class="dot deputy-dot"></span>
+              <span><strong>PGĐ:</strong> Bùi Xuân Diệu</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Left Camera Navigation Bar -->
+      <aside class="nav-rail" aria-label="Điều hướng khu vực 3D">
+        <div class="rail-title">KHU VỰC 3D</div>
+        <button class="nav-btn active" data-zone="overview">
+          <span class="nav-icon">🌐</span>
+          <span>Toàn cảnh 3D</span>
+        </button>
+        <button class="nav-btn" id="btn-outputs-3d-rail" title="Bật/Tắt 5 Mô hình 3D Sản phẩm Đầu ra nổi trên tòa nhà">
+          <span class="nav-icon">🧊</span>
+          <span>Mô hình 3D Đầu ra</span>
+        </button>
+        <button class="nav-btn" data-zone="director">
+          <span class="nav-icon">🏛️</span>
+          <span>Phòng Giám Đốc</span>
+        </button>
+        <button class="nav-btn" data-zone="deputy">
+          <span class="nav-icon">💼</span>
+          <span>Phòng Phó Giám Đốc</span>
+        </button>
+        <button class="nav-btn" data-zone="ai">
+          <span class="nav-icon">🧠</span>
+          <span>Trung tâm AI</span>
+        </button>
+        <button class="nav-btn" data-zone="hr">
+          <span class="nav-icon">👥</span>
+          <span>Phòng Nhân Sự</span>
+        </button>
+        <button class="nav-btn" data-zone="accounting">
+          <span class="nav-icon">🧮</span>
+          <span>Phòng Kế Toán</span>
+        </button>
+        <button class="nav-btn" data-zone="it">
+          <span class="nav-icon">💻</span>
+          <span>Phòng IT & Server</span>
+        </button>
+        <button class="nav-btn" data-zone="sales">
+          <span class="nav-icon">📈</span>
+          <span>Phòng Kinh Doanh</span>
+        </button>
+        <button class="nav-btn" data-zone="marketing">
+          <span class="nav-icon">📣</span>
+          <span>Phòng Marketing</span>
+        </button>
+        <button class="nav-btn" data-zone="warehouse">
+          <span class="nav-icon">📦</span>
+          <span>Phòng Kho & AGV</span>
+        </button>
+        <button class="nav-btn" data-zone="meeting">
+          <span class="nav-icon">🤝</span>
+          <span>Phòng Họp AI</span>
+        </button>
+        <button class="nav-btn" data-zone="reception">
+          <span class="nav-icon">🛎️</span>
+          <span>Sảnh Lễ Tân VIP</span>
+        </button>
+        <button class="nav-btn" data-zone="campus">
+          <span class="nav-icon">🌳</span>
+          <span>Khuôn Viên & EV</span>
+        </button>
+
+        <div class="rail-divider"></div>
+        <div class="rail-title">KỊCH BẢN MÔ PHỎNG</div>
+        <button class="scenario-btn" id="btn-emergency-meeting">
+          <span>🚨</span>
+          <span>Họp khẩn cấp</span>
+        </button>
+        <button class="scenario-btn" id="btn-payroll-scenario">
+          <span>💰</span>
+          <span>Trả lương nhân viên</span>
+        </button>
+        <button class="scenario-btn" data-scenario="orderFlow">
+          <span>🚀</span>
+          <span>Đơn hàng lớn mới</span>
+        </button>
+        <button class="scenario-btn" data-scenario="alertFlow">
+          <span>⚠️</span>
+          <span>Cảnh báo Kho & NS</span>
+        </button>
+        <button class="scenario-btn" id="btn-heli-flight">
+          <span>🚁</span>
+          <span>Trực thăng bay</span>
+        </button>
+        <button class="scenario-btn" id="btn-it-alert">
+          <span>🔥</span>
+          <span>Sự cố IT Server</span>
+        </button>
+      </aside>
+
+      <!-- Right 3-Tab Executive Drawer -->
+      <aside class="info-drawer" id="info-drawer">
+        <div class="drawer-header">
+          <div>
+            <div class="drawer-badge" id="drawer-badge">TỔNG QUAN TẬP ĐOÀN</div>
+            <h2 class="drawer-title" id="drawer-title">Smart Enterprise Building</h2>
+          </div>
+          <button class="drawer-toggle" id="drawer-toggle" title="Thu gọn bảng">✕</button>
+        </div>
+
+        <!-- 4 Clean Tabs -->
+        <div class="drawer-tabs" role="tablist">
+          <button class="tab-btn active" data-tab="overview">📊 Tổng quan</button>
+          <button class="tab-btn" data-tab="approvals">
+            💰 Duyệt &amp; Lương <span class="tab-badge" id="pending-count">3</span>
+          </button>
+          <button class="tab-btn" data-tab="ai">🧠 AI</button>
+          <button class="tab-btn" data-tab="labops">
+            📋 LabOps <span class="tab-badge crit-badge" id="labops-alert-count">3</span>
+          </button>
+        </div>
+
+        <!-- Tab 1: Overview, KPIs & Chart -->
+        <div class="tab-pane active" id="tab-overview">
+          <p class="drawer-desc" id="drawer-desc">
+            Trụ sở Tập đoàn Thông minh mở rộng gồm Ban Giám Đốc, Trung tâm AI và 8 phân khu chức năng.
+          </p>
+          <div class="kpi-grid" id="kpi-grid"></div>
+          <div class="chart-card">
+            <div class="section-label" id="chart-title">BIỂU ĐỒ HIỆU SUẤT</div>
+            <div class="mini-chart" id="mini-chart"></div>
+          </div>
+          <div class="task-list-section">
+            <div class="section-label">CHỨC NĂNG & LUỒNG DỮ LIỆU AI</div>
+            <ul class="feature-list" id="feature-list"></ul>
+          </div>
+        </div>
+
+        <!-- Tab 2: Executive Digital Approvals & Employee Payroll -->
+        <div class="tab-pane" id="tab-approvals">
+          <div class="payroll-card" id="payroll-card">
+            <div class="payroll-header">
+              <div>
+                <div class="payroll-kicker">💰 QUỸ LƯƠNG THÁNG 12/2026</div>
+                <div class="payroll-total" id="payroll-total">1.485.000.000 đ</div>
+              </div>
+              <span class="payroll-pill unpaid" id="payroll-status-pill">Chờ GĐ duyệt</span>
+            </div>
+            <label class="payroll-bonus-check">
+              <input type="checkbox" id="payroll-bonus-toggle" />
+              <span>✨ Cộng thưởng nóng AI KPI (+10% toàn công ty)</span>
+            </label>
+            <div class="payroll-list" id="payroll-list"></div>
+            <div class="payroll-actions">
+              <button class="payroll-btn primary" id="btn-pay-all">💳 GĐ Duyệt &amp; Trả Lương Toàn Công Ty</button>
+              <div class="payroll-sub-actions">
+                <button class="payroll-btn secondary" id="btn-payroll-zalo">📲 Gửi bảng lương Zalo</button>
+                <button class="payroll-btn ghost" id="btn-payroll-reset">🔄 Kỳ lương mới</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-label" style="margin-top:8px;">✍️ ĐỀ XUẤT AI CHỜ KÝ DUYỆT</div>
+          <p class="drawer-desc">
+            Các đề xuất tự động từ Trung Tâm AI chờ phê duyệt ký số của <strong>GĐ Hoàng Đức Anh</strong> &amp; <strong>PGĐ Bùi Xuân Diệu</strong>.
+          </p>
+          <div class="proposals-list" id="proposals-list"></div>
+        </div>
+
+        <!-- Tab 3: AI Executive Assistant & Voice Orders -->
+        <div class="tab-pane" id="tab-ai">
+          <div class="section-label">🎙️ LỆNH GIỌNG NÓI CHỈ ĐẠO NHÂN VIÊN</div>
+          <div class="voice-orders-grid" id="voice-orders-grid">
+            <button class="voice-chip" data-cmd="Bắt đầu làm việc hết công suất">🟢 Bắt đầu làm việc!</button>
+            <button class="voice-chip" data-cmd="Cho nhân viên nghỉ ngơi">⏸️ Cho nhân viên nghỉ</button>
+            <button class="voice-chip" data-cmd="Báo cáo">📋 Gọi NV lên P.GĐ báo cáo</button>
+            <button class="voice-chip" data-cmd="Trả lương cho nhân viên">💰 Trả lương nhân viên</button>
+            <button class="voice-chip" data-cmd="Tập trung toàn bộ nhân viên tại sảnh AI">📢 Tập trung sảnh AI</button>
+            <button class="voice-chip" data-cmd="Điều nhân viên sang Phòng Kho hỗ trợ">📦 Điều sang Phòng Kho</button>
+            <button class="voice-chip" data-cmd="Về chỗ">🔄 Cho nhân viên về chỗ</button>
+          </div>
+          <div class="section-label" style="margin-top:4px;">💬 HỎI ĐÁP TRỢ LÝ AI</div>
+          <div class="ai-prompts" id="ai-prompts">
+            <button class="ai-chip" data-query="summary">Báo cáo tổng hợp</button>
+            <button class="ai-chip" data-query="forecast">Dự báo doanh thu</button>
+            <button class="ai-chip" data-query="warehouse">Kho & Robot AGV</button>
+            <button class="ai-chip" data-query="hr">Nhân sự & FaceID</button>
+          </div>
+          <form class="ai-input-row" id="ai-form">
+            <input type="text" id="ai-input" placeholder="Hỏi AI (VD: doanh thu, IT, kho, xe điện)..." autocomplete="off" />
+            <button type="submit" title="Gửi câu hỏi">Gửi</button>
+          </form>
+          <div class="ai-response-box" id="ai-response-box">
+            <div class="ai-typing-header">
+              <span class="ai-pulse-dot"></span>
+              <span>AI Core đang đồng bộ dữ liệu 8 phân khu...</span>
+            </div>
+            <p id="ai-response-text">
+              Xin chào Giám đốc <strong>Hoàng Đức Anh</strong> và Phó Giám đốc <strong>Bùi Xuân Diệu</strong>.
+              Hệ thống đang vận hành ổn định (99.4% đồng bộ). Nhấp vào từng phòng ban hoặc nhập câu hỏi phía trên để phân tích chi tiết.
+            </p>
+          </div>
+
+          <div class="command-log-section">
+            <div class="cmd-log-header">
+              <span class="section-label" style="margin:0;">📜 NHẬT KÝ CHỈ ĐẠO GĐ</span>
+              <span class="cmd-log-count" id="cmd-log-count">0 lệnh</span>
+            </div>
+            <div class="cmd-log-list" id="cmd-log-list">
+              <div class="cmd-log-empty">Chưa có lệnh chỉ đạo nào. Hãy bấm 🎙️ hoặc chọn lệnh phía trên!</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: LABOPS | DAILY EXECUTIVE BRIEF (17:00 ICT) -->
+        <div class="tab-pane" id="tab-labops">
+          <div id="labops-content"></div>
+
+          <div class="section-label" style="margin-top:2px;">⌨️ TRUY VẤN NHANH (LABOPS CLI)</div>
+          <div class="labops-chips" id="labops-chips"></div>
+          <form class="ai-input-row" id="labops-form">
+            <input
+              type="text"
+              id="labops-input"
+              placeholder="Gõ: xem ssh, xem canh bao, chi tiet ws..."
+              autocomplete="off"
+            />
+            <button type="submit">Chạy</button>
+          </form>
+          <div class="labops-terminal" id="labops-terminal">
+            <div class="term-title">LABOPS CONSOLE • SẴN SÀNG</div>
+            <div class="term-body" id="labops-term-body">
+              Chọn lệnh nhanh hoặc nhập <code>xem ssh</code>, <code>xem canh bao</code>, <code>chi tiet ws</code>, <code>chi tiet rack</code>, <code>xem gpu</code>, <code>xem repo</code>, <code>xem jobs</code>, <code>bao cao 24h</code>.
+            </div>
+          </div>
+
+          <!-- End-of-Day 17:00 -> Real Zalo Bot Report Card -->
+          <div class="zalo-card">
+            <div class="zalo-header">
+              <span class="zalo-badge">ZALO BOT</span>
+              <span class="zalo-title">BOT TỔNG HỢP CUỐI NGÀY (17:00)</span>
+            </div>
+            <div class="zalo-guide">
+              1. Tạo Bot miễn phí tại <strong>bot.zapps.me</strong> → lấy <strong>Bot Token</strong>.<br />
+              2. Nhắn <code>hi</code> cho Bot trên Zalo → bấm <strong>Tự lấy Chat ID</strong>.<br />
+              3. Bấm <strong>Gửi qua Zalo Bot ngay</strong> (hoặc tự gửi mỗi ngày 17:00).
+            </div>
+            <div class="zalo-inputs">
+              <input type="password" id="zalo-bot-token" placeholder="Dán Zalo Bot Token (từ bot.zapps.me)..." />
+              <div class="zalo-row">
+                <input type="text" id="zalo-chat-id" placeholder="Zalo Chat ID của bạn..." />
+                <button class="zalo-mini-btn" id="btn-detect-chat" type="button">🔍 Lấy ID</button>
+              </div>
+              <label class="zalo-check">
+                <input type="checkbox" id="zalo-auto-17" checked />
+                <span>⏰ Tự động gửi báo cáo lúc 17:00 hàng ngày</span>
+              </label>
+            </div>
+            <div class="zalo-actions">
+              <button class="zalo-btn primary" id="btn-send-zalo-bot">🤖 Gửi qua Zalo Bot</button>
+              <button class="zalo-btn secondary" id="btn-eod-zalo">💬 Mở Zalo (0377296933)</button>
+            </div>
+            <pre class="zalo-preview" id="zalo-preview">Bấm "🤖 Gửi qua Zalo Bot" hoặc nói "Hết ngày gửi Zalo" để tổng hợp và gửi báo cáo trực tiếp vào Zalo.</pre>
+            <div class="zalo-status" id="zalo-status"></div>
+          </div>
+        </div>
+      </aside>
+
+      <button class="drawer-reopen hidden" id="drawer-reopen">
+        <span>🧠 Mở bảng điều khiển</span>
+      </button>
+
+      <!-- Floating Voice Command HUD (Live Mic + Instant Quick Orders) -->
+      <div class="voice-hud hidden" id="voice-hud" role="dialog" aria-label="Bảng Ra Lệnh Giọng Nói">
+        <div class="voice-hud-top">
+          <div class="voice-hud-status">
+            <span class="voice-dot" id="voice-hud-dot"></span>
+            <strong id="voice-hud-title">🎙️ Trung tâm Ra lệnh Giọng nói (Tiếng Việt)</strong>
+          </div>
+          <div class="voice-hud-actions">
+            <button class="voice-hud-retry" id="voice-hud-retry" title="Bật lại Micro nghe lệnh">🎙️ Nghe lại</button>
+            <button class="voice-hud-close" id="voice-hud-close" title="Đóng">✕</button>
+          </div>
+        </div>
+        <div class="voice-hud-transcript" id="voice-hud-transcript">
+          Nhấn "Nghe lại" và nói: "Báo cáo", "Về chỗ", "Làm việc", "Họp khẩn cấp", "Trả lương"...
+        </div>
+        <div class="voice-hud-chips" id="voice-hud-chips">
+          <button class="vh-chip" data-cmd="Báo cáo">📋 Báo cáo</button>
+          <button class="vh-chip" data-cmd="Về chỗ">🔄 Về chỗ</button>
+          <button class="vh-chip" data-cmd="Tất cả bắt đầu làm việc hết công suất">🟢 Làm việc</button>
+          <button class="vh-chip" data-cmd="Cho nhân viên nghỉ ngơi">⏸️ Nghỉ ngơi</button>
+          <button class="vh-chip" data-cmd="Họp khẩn cấp">🚨 Họp khẩn</button>
+          <button class="vh-chip" data-cmd="Trả lương nhân viên">💰 Trả lương</button>
+          <button class="vh-chip" data-cmd="Phòng kho xuất hàng">📦 Xuất kho</button>
+          <button class="vh-chip" data-cmd="Sản phẩm đầu ra">🧊 Đầu ra 3D</button>
+          <button class="vh-chip" data-cmd="Tổng kết cuối ngày gửi Zalo">💬 Gửi Zalo</button>
+        </div>
+        <form class="voice-hud-form" id="voice-hud-form">
+          <input type="text" id="voice-hud-input" placeholder="Hoặc gõ lệnh trực tiếp tại đây (VD: Báo cáo, Phòng IT kiểm tra, Về chỗ)..." autocomplete="off" />
+          <button type="submit" id="voice-hud-send">Ra lệnh ▶</button>
+        </form>
+      </div>
+
+      <!-- System Outputs Hub Modal (5 Core Business Outputs + PDF/CSV/Zalo Export) -->
+      <div class="outputs-modal hidden" id="outputs-modal" role="dialog" aria-label="Sản phẩm đầu ra của hệ thống quản trị AI">
+        <div class="outputs-dialog">
+          <div class="outputs-header">
+            <div>
+              <div class="outputs-kicker">INPUT → AI NEURAL CORE (18 ms) → BUSINESS OUTPUTS</div>
+              <h2>📤 Sản Phẩm Đầu Ra — Hệ Thống Quản Trị Doanh Nghiệp Tích Hợp AI</h2>
+              <p class="outputs-sub">Giám đốc: <strong>Hoàng Đức Anh</strong> • Phó Giám đốc: <strong>Bùi Xuân Diệu</strong> • Cập nhật thời gian thực</p>
+            </div>
+            <button class="outputs-close" id="outputs-close" title="Đóng">✕</button>
+          </div>
+
+          <div class="outputs-pipeline">
+            <span class="pipe-step">📥 <strong>Đầu vào:</strong> Dữ liệu 8 phòng ban, FaceID, Kho AGV, Server, Giọng nói GĐ</span>
+            <span class="pipe-arrow">➜</span>
+            <span class="pipe-step ai">🧠 <strong>Xử lý AI:</strong> Phân tích, Dự báo & Tối ưu 18 ms</span>
+            <span class="pipe-arrow">➜</span>
+            <span class="pipe-step out">📤 <strong>Đầu ra:</strong> 5 nhóm sản phẩm quản trị số</span>
+          </div>
+
+          <div class="outputs-grid" id="outputs-grid">
+            <!-- Populated dynamically with live system metrics -->
+          </div>
+
+          <div class="outputs-footer">
+            <button class="out-action secondary" id="btn-view-outputs-3d">🧊 Xem Mô hình 3D Đầu ra</button>
+            <button class="out-action primary" id="btn-export-pdf">🖨️ Xuất Báo cáo PDF / In</button>
+            <button class="out-action secondary" id="btn-export-csv">📊 Tải bảng Excel (.CSV)</button>
+            <button class="out-action zalo" id="btn-export-zalo">💬 Gửi Đầu ra về Zalo GĐ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Centered Floating Glass Dock (1 Single Row!) -->
+      <footer class="glass-dock" aria-label="Thanh công cụ nhanh">
+        <button class="dock-btn mic-btn" id="btn-mic" title="Nhấn và nói tiếng Việt để ra lệnh trực tiếp cho nhân viên làm việc!">
+          <span>🎙️</span>
+          <span id="mic-label">Ra lệnh giọng nói</span>
+        </button>
+        <button class="dock-btn" id="btn-sync" title="Kích hoạt xung đồng bộ toàn hệ thống AI">
+          <span>⚡</span>
+          <span>Đồng bộ AI</span>
+        </button>
+        <button class="dock-btn" id="btn-walk" title="Điều khiển Giám đốc Hoàng Đức Anh di chuyển (WASD / Nhấp sàn)">
+          <span>🚶</span>
+          <span>Di chuyển GĐ</span>
+        </button>
+        <button class="dock-btn" id="btn-tour" title="Bật/Tắt tham quan tự động toàn tập đoàn">
+          <span>🎥</span>
+          <span>Tham quan</span>
+        </button>
+        <button class="dock-btn" id="btn-voice" title="Bật/Tắt thuyết minh tiếng Việt">
+          <span>🔊</span>
+          <span>Thuyết minh</span>
+        </button>
+        <button class="dock-btn" id="btn-labels" title="Ẩn/Hiện nhãn nổi trên các phòng">
+          <span>🏷️</span>
+          <span>Nhãn nổi</span>
+        </button>
+        <button class="dock-btn" id="btn-heatmap" title="Bật/Tắt Bản đồ nhiệt hiệu suất hoạt động các phòng ban">
+          <span>🌡️</span>
+          <span>Bản đồ nhiệt</span>
+        </button>
+        <button class="dock-btn" id="btn-labops" title="Mở Báo cáo Tổng kết cuối ngày 17:00 ICT (LabOps Brief)">
+          <span>📋</span>
+          <span>Tổng kết 17:00</span>
+        </button>
+        <button class="dock-btn outputs-btn" id="btn-outputs" title="Xem & xuất 5 nhóm Sản phẩm Đầu ra của Hệ thống Quản trị AI (PDF / Excel CSV / Zalo)">
+          <span>📤</span>
+          <span>Đầu ra HT</span>
+        </button>
+        <button class="dock-btn" id="btn-capture" title="Chụp ảnh 3D độ phân giải cao (PNG)">
+          <span>📸</span>
+          <span>Chụp ảnh</span>
+        </button>
+        <button class="dock-btn video-btn" id="btn-record-video" title="Tự động quay Video giới thiệu 3D (35 giây, có nhạc nền & phụ đề tiếng Việt)">
+          <span>🎬</span>
+          <span id="video-btn-label">Video Intro</span>
+        </button>
+        <button class="dock-btn" id="btn-present" title="Chế độ thuyết trình toàn màn hình (ESC để thoát)">
+          <span>🖥️</span>
+          <span>Trình chiếu</span>
+        </button>
+      </footer>
+
+      <!-- Quick Zone Cluster View Bar -->
+      <div class="floor-control-bar" id="floor-control-bar" aria-label="Xem nhanh khu vực 3D">
+        <button class="fc-btn active" data-cluster="all">🌐 Toàn cảnh</button>
+        <button class="fc-btn" data-cluster="exec">🏛️ Tầng 3 (Ban GĐ)</button>
+        <button class="fc-btn" data-cluster="tech">💻 Tầng 2 (VP &amp; IT)</button>
+        <button class="fc-btn" data-cluster="ops">📦 Tầng 1 (KD &amp; Kho)</button>
+        <button class="fc-btn" data-cluster="campus">🌳 Khuôn viên &amp; EV</button>
+        <span class="fc-sep"></span>
+        <button class="fc-btn accent" id="btn-cinematic" title="Bật/Tắt chế độ tự xoay camera 360° điện ảnh">✨ Xoay 360°</button>
+        <button class="fc-btn" id="btn-zen-view" title="Thu gọn nhanh 2 bảng trái/phải để ngắm toàn màn hình 3D cực thoáng">👁️ Zen View</button>
+        <button class="fc-btn" id="btn-outputs-3d-top" title="Bật/Tắt xem 5 Mô hình 3D Sản phẩm Đầu ra nổi trên tòa nhà">🧊 Đầu ra 3D: TẮT</button>
+        <button class="fc-btn" id="btn-fpv-director" title="Nhập vai góc nhìn thứ nhất — đi dạo trong công ty bằng mắt Giám đốc Hoàng Đức Anh (WASD)">🕶️ Mắt GĐ</button>
+        <button class="fc-btn" id="btn-fireworks" title="Bật/Tắt màn pháo hoa nghệ thuật rực rỡ trên bầu trời thành phố ven sông">🎆 Pháo hoa</button>
+      </div>
+
+      <!-- Clickable 3D Employee & Executive Profile Popover Card -->
+      <div class="person-profile-card hidden" id="person-profile-card">
+        <div class="ppc-header">
+          <div>
+            <div class="ppc-role" id="ppc-role">GIÁM ĐỐC ĐIỀU HÀNH</div>
+            <div class="ppc-name" id="ppc-name">Hoàng Đức Anh</div>
+          </div>
+          <button class="ppc-close" id="ppc-close" title="Đóng">✕</button>
+        </div>
+        <div class="ppc-body">
+          <div class="ppc-row"><span>🏢 Phòng ban:</span><strong id="ppc-dept">Phòng Giám Đốc</strong></div>
+          <div class="ppc-row"><span>💼 Nhiệm vụ:</span><strong id="ppc-task">Phê duyệt chiến lược</strong></div>
+          <div class="ppc-row"><span>💰 Lương tháng:</span><strong id="ppc-salary" style="color:#fbbf24;">105.000.000 đ</strong></div>
+        </div>
+        <div class="ppc-actions">
+          <button class="ppc-btn primary" id="ppc-call-report">📋 Gọi lên báo cáo</button>
+          <button class="ppc-btn secondary" id="ppc-focus-room">🎯 Xem phòng</button>
+        </div>
+      </div>
+
+      <!-- Subtle Live Activity Ticker Strip -->
+      <div class="live-ticker" id="live-ticker">
+        <span class="lt-dot"></span>
+        <span id="live-ticker-text">⚡ AI Core đang đồng bộ 10 luồng dữ liệu quang (18 ms) • Hiệu suất 98.8%</span>
+      </div>
+
+      <!-- 3D Room Hover Floating Tooltip -->
+      <div class="room-hover-tooltip hidden" id="room-hover-tooltip">
+        <div class="rht-title" id="rht-title">Phòng Giám Đốc</div>
+        <div class="rht-meta" id="rht-meta">Hiệu suất 98.8% • Nhấp để xem chi tiết</div>
+      </div>
+
+      <!-- Cinematic Video Recording Progress HUD -->
+      <div class="video-rec-hud hidden" id="video-rec-hud">
+        <span class="rec-dot"></span>
+        <span class="rec-text" id="video-rec-text">Đang quay Video Giới Thiệu 3D... 00s / 35s</span>
+        <button class="rec-stop-btn" id="btn-stop-video" title="Dừng quay & lưu video ngay">⏹ Lưu sớm</button>
+      </div>
+
+      <!-- Live 2D Tactical Minimap (Bottom-Left beside Nav Rail) -->
+      <div class="minimap-widget" id="minimap-widget" aria-label="Bản đồ 2D tòa nhà">
+        <div class="minimap-header">
+          <span class="minimap-title">🗺️ MINIMAP 2D</span>
+          <div class="minimap-floors" id="minimap-floors">
+            <button class="mm-floor active" data-floor="all" title="Tất cả 3 tầng">All</button>
+            <button class="mm-floor" data-floor="1" title="Tầng 1: Sảnh, Kinh Doanh, Kho">T1</button>
+            <button class="mm-floor" data-floor="2" title="Tầng 2: NS, KT, MKT, IT">T2</button>
+            <button class="mm-floor" data-floor="3" title="Tầng 3: GĐ, PGĐ, Họp AI">T3</button>
+          </div>
+          <button class="minimap-collapse" id="minimap-collapse" title="Thu gọn / Mở rộng Minimap">—</button>
+        </div>
+        <div class="minimap-body" id="minimap-body">
+          <canvas id="minimap-canvas" width="210" height="156"></canvas>
+          <div class="minimap-legend">
+            <span><i class="mm-dot gd"></i>GĐ</span>
+            <span><i class="mm-dot pgd"></i>PGĐ</span>
+            <span><i class="mm-dot staff"></i>NV</span>
+            <span><i class="mm-dot agv"></i>AGV</span>
+          </div>
+          <div class="minimap-hover" id="minimap-hover">Nhấp phòng để nhảy camera</div>
+        </div>
+      </div>
+
+      <!-- Heatmap Mode Legend Pill -->
+      <div class="heatmap-legend hidden" id="heatmap-legend">
+        <span class="hm-title">🌡️ BẢN ĐỒ NHIỆT HIỆU SUẤT</span>
+        <span class="hm-item"><i style="background:#22c55e"></i>Ổn định (&lt;65%)</span>
+        <span class="hm-item"><i style="background:#00f5ff"></i>Tối ưu (65–84%)</span>
+        <span class="hm-item"><i style="background:#f59e0b"></i>Cao tải (85–92%)</span>
+        <span class="hm-item"><i style="background:#ef4444"></i>Cảnh báo (&gt;92%)</span>
+        <span class="hm-hot" id="heatmap-hot-label">Nóng nhất: IT & Server (96%)</span>
+      </div>
+
+      <button class="exit-present-btn hidden" id="btn-exit-present">✕ Thoát trình chiếu (ESC)</button>
+
+      <!-- Tour / Scenario / Walk Subtitle Banner -->
+      <div class="tour-banner hidden" id="tour-banner">
+        <span class="tour-step" id="tour-step">1/14</span>
+        <span class="tour-text" id="tour-text">Đang tham quan mô hình...</span>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
